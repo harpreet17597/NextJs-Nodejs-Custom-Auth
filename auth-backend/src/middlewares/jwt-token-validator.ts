@@ -6,18 +6,23 @@ export const validateAuthTokens = async (
   res: Response,
   next: NextFunction
 ) => {
-  //@ts-ignore
-  const [_, refresh] = req!.headers!.authorization?.split(" ,");
+  try {
+    //@ts-ignore
+    const [_, refresh] = req!.headers!.authorization?.split(" ,");
 
-  const refreshToken = refresh.split("=")[1];
+    const refreshToken = refresh.split("=")[1];
 
-  const decryptedRefreshToken = await validateRefreshToken(refreshToken);
+    const decryptedRefreshToken = await validateRefreshToken(refreshToken);
 
-  if (!decryptedRefreshToken) {
-    console.log("Data not decrypted properly");
-    return res.status(401).json({ message: "Not authorized" });
+    if (!decryptedRefreshToken) {
+      console.log("Data not decrypted properly");
+      return res.status(401).json({ message: "Not authorized" });
+    }
+
+    res.locals.jwtData = decryptedRefreshToken;
+    return next();
+  } catch (error) {
+    console.log(error);
+    return res.json({ message: "Something went wrong" });
   }
-
-  res.locals.jwtData = decryptedRefreshToken;
-  return next();
 };

@@ -3,6 +3,11 @@ import { cookies } from "next/headers";
 
 export const validateAuth = async () => {
   console.log("Validating the user!");
+  console.log(
+    " process.env.LOCAL_BACKEND_URL::",
+    process.env.LOCAL_BACKEND_URL
+  );
+
   const cookieStore = await cookies();
   try {
     const URL = process.env.LOCAL_BACKEND_URL + "/validate/tokens";

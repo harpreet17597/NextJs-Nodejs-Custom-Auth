@@ -6,7 +6,7 @@ const inputStyle =
   "w-full px-4 py-2  bg-white/10 text-white border border-white/30 rounded-lg focus:ring-2 focus:ring-blue-500 transition-all duration-200";
 type props = {
   isSignup: boolean;
-  action: (prevState: unknown, f: FormData) => Promise<void>;
+  action: (prevState: unknown, f: FormData) => Promise<unknown>;
 };
 const AuthForm = ({ isSignup, action }: props) => {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment

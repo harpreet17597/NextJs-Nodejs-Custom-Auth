@@ -29,7 +29,7 @@ export const loginAction = async (prevState: unknown, formData: FormData) => {
     const cookieStore = await cookies();
     const cookieData = setCookieParser(res.headers["set-cookie"]!);
 
-    cookieData.forEach((cookie) =>
+    cookieData.forEach((cookie: any) =>
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       //@ts-ignore
       cookieStore.set(cookie.name, cookie.value, { ...cookie })
@@ -66,11 +66,12 @@ export const signupAction = async (prevState: unknown, formData: FormData) => {
     const cookieStore = await cookies();
     const cookieData = setCookieParser(res.headers["set-cookie"]!);
 
-    cookieData.forEach((cookie) =>
+    cookieData.forEach((cookie: any) =>
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       //@ts-ignore
       cookieStore.set(cookie.name, cookie.value, { ...cookie })
     );
+    redirect("/profile");
     return data;
   } catch (error) {
     console.log("Error occurred during login: ", error);

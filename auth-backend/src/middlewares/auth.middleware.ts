@@ -10,7 +10,10 @@ export const validateAuthMiddleware = async (req: Request, res: Response) => {
   const refreshToken = refresh.split("=")[1];
 
   const isAccessTokenValid = await validateAccessToken(accessToken);
+  console.log("Access valid");
+
   const decodedRefreshToken = await validateRefreshToken(refreshToken);
+  console.log("Refresh valid");
 
   if (isAccessTokenValid && decodedRefreshToken) {
     console.log("Access token, refresh tokens are valid.");

@@ -1,6 +1,8 @@
 import { createClient } from "redis";
 
-let redisClient = createClient();
+let redisClient = createClient({
+  socket: { host: process.env.REDIS_HOST!, port: 6379 },
+});
 
 const initializeRedis = async () => {
   try {

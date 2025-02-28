@@ -2,24 +2,33 @@ import { Request, Response } from "express";
 import { pool } from "../mysql/connection";
 import { GET_USER_BY_EMAIL, GET_USER_BY_ID } from "../mysql/queries";
 import { INSERT_USER_STATEMENT } from "../mysql/mutations";
-import bcrytpt from "bcrypt";
+import bcrytpt from "bcryptjs";
 import { generateJWTToken, saveRefreshToken } from "../token/jwt-token-manager";
 import { encryptData } from "../encryption";
+import { Connection, PoolConnection } from "mysql2/promise";
 
 const getUserBy = async (by: "email" | "id", value: string) => {
+  let conn;
   try {
-    const conn = await pool.getConnection();
+    conn = await pool.getConnection();
+    console.log(`Executing query for ${by}:`, value);
+
     const result = await conn.query(
       by === "email" ? GET_USER_BY_EMAIL : GET_USER_BY_ID,
       [value]
     );
+
+    console.log("Query Result:", result);
+
     //@ts-ignore
-    const user = result[0][0];
-    console.log("User reterieved: ", user);
+    const user = result[0]?.[0];
+    console.log("User retrieved:", user);
     return user;
   } catch (error) {
-    console.log("Error while retrieving user: ", error);
-    throw error;
+    console.error("Error while retrieving user:", error);
+    return null;
+  } finally {
+    if (conn) conn.release();
   }
 };
 
@@ -99,7 +108,10 @@ const getUserById = async (req: Request, res: Response) => {
 };
 const getUser = async (req: Request, res: Response) => {
   try {
-    const user = await getUserBy("email", "james@test.com");
+    const id = res.locals.jwtData.id;
+    console.log(res.locals.jwtData);
+
+    const user = await getUserBy("id", id);
     if (!user) {
       console.log("User not found");
       return res.status(401).json({ message: "User not found" });
@@ -115,6 +127,7 @@ const getUser = async (req: Request, res: Response) => {
 };
 
 const registerUser = async (req: Request, res: Response) => {
+  let conn: PoolConnection | null = null;
   try {
     const { name, email, password } = req.body;
 
@@ -134,7 +147,7 @@ const registerUser = async (req: Request, res: Response) => {
     }
 
     const hashedPassword = await bcrytpt.hash(password, 10);
-    const conn = await pool.getConnection();
+    conn = await pool.getConnection();
     const result = await conn.query(INSERT_USER_STATEMENT, [
       name,
       email,
@@ -152,6 +165,8 @@ const registerUser = async (req: Request, res: Response) => {
       .status(500)
       .json({ message: "Unexpected error occurred, Try again later" });
     throw error;
+  } finally {
+    conn && conn.release();
   }
 };
 const loginUser = async (req: Request, res: Response) => {

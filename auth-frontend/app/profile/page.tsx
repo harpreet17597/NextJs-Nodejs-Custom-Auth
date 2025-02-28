@@ -12,6 +12,8 @@ type Response = {
 };
 const getUser = async () => {
   const cookieStore = await cookies();
+  console.log(axios.defaults.baseURL);
+
   const res = await axios.get("/user/me", {
     headers: {
       Authorization: `access_token=${
